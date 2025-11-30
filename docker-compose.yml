@@ -1,0 +1,47 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/site.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - webnet
+
+  php:
+    image: php:8.3-fpm-alpine
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - webnet
+
+  db:
+    image: mariadb:latest
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - webnet
+
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
+    networks:
+      - webnet
+
+volumes:
+  db_data:
+
+networks:
+  webnet:
